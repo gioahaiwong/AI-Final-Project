@@ -15,21 +15,24 @@ body {
 /* ==================== MAIN CONTAINER ==================== */
 .app-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #12ad8e 0%, #e3f2fd 100%);
-  padding: 30px;
+  background: linear-gradient(135deg, #04201a 0%, #e3f2fd 100%);
+  box-shadow: 0px 1px 30px#92e8b4;
+  padding: 25px;
   opacity: 1;
   animation: slideFadeUp 0.4s ease-in-out;
   border-radius: 20px;
+  justify-content: center;
+  align-items: center;
 }
 
 @keyframes slideFadeUp {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(0px);
+    transform: translateY(20px) scale(0.98); /* MULAI DARI BAWAH */
   }
-  to {
+  100% {
     opacity: 1;
-    transform: translateY(-5px);
+    transform: translateY(0) scale(1); /* BERHENTI DI POSISI NORMAL */
   }
 }
 .main-wrapper {
@@ -54,6 +57,7 @@ body {
 .header-content {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 15px;
 }
 
@@ -147,6 +151,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
+  align-items: center;
 }
 
 .btn:disabled {
@@ -313,6 +318,9 @@ body {
 /* ==================== PREVIEW SECTION ==================== */
 .preview-section {
   margin-bottom: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .preview-wrapper {
@@ -333,15 +341,17 @@ body {
   width: 40px;
   height: 40px;
   border: none;
+  padding: 10px 10px;
   border-radius: 50%;
-  background: #f44336;
-  color: white;
+  background: #1aa73d;
+  color: rgb(255, 255, 255);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+  font-size: 20px;
 }
 
 .btn-close:hover {
@@ -554,7 +564,7 @@ body {
   text-align: center;
   margin-top: 20px;
   font-size: 13px;
-  color: #666;
+  color: #08043e;
 }
 
 .footer-info p {
@@ -846,4 +856,8 @@ html {
 .quick-food-btn:hover {
   background: #4caf50;
   color: white;
+}
+.logo {
+  width: 250px;
+  height: 10px;
 }

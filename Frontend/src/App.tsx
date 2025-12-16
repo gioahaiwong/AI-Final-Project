@@ -1,40 +1,37 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
 import FoodCalorieDetector from "./foodcalories";
+import picture from "./logo.png";
 import "./App.css";
 
 function Apps() {
-  const [count, setCount] = useState(0);
   const navigate = useNavigate();
+  const [ada, setAda] = useState(false);
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, []);
+  const handleNextPage = () => {
+    setAda(true);
+    setTimeout(() => {
+      navigate("/calories-detection");
+    }, 1000);
+  };
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+    <div>
+      <div className={`intro-container ${ada ? "fade-out" : ""}`}>
+        <h1 className="welcome-text">WELCOME TO</h1>
+        <div className="innerintro-container">
+          <img src={picture} className="pictureLogo"></img>
+        </div>
+        <button className="button-start" onClick={handleNextPage}>
+          START
         </button>
-        <button onClick={() => navigate("/calories-detection")}>
-          Click Me
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    </div>
   );
 }
 const router = createBrowserRouter([

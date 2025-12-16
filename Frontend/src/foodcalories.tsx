@@ -1,6 +1,7 @@
-import React, { useState, useRef } from "react";
-import { Camera, Upload, X, Loader2, Utensils, Search } from "lucide-react";
+import React, { useState, useRef, useEffect } from "react";
+import { Camera, Upload, Loader2, Utensils, Search } from "lucide-react";
 import "./food-calorie-css.css";
+import logo from "./logo.png";
 
 interface FoodResult {
   name: string;
@@ -46,24 +47,50 @@ const FoodCalorieDetector: React.FC = () => {
 
   // API Keys
   const API_NINJAS_KEY = "FWNJ9ZRi0D7CmTBULOqBMw==DFrxeU8zKIb1dZn0"; // Untuk input teks
-  const GEMINI_API_KEY = "AIzaSyBjywELP-qJ-9ctPLOBj78YFQc5OZ3fmcM"; // Untuk analisis gambar
+  const GEMINI_API_KEY = "AIzaSyBsGUer6WlQKAFqilV7bls4bjTiM41ZxB0"; // Untuk analisis gambar
+  useEffect(() => {
+    let currentStream: MediaStream | null = null;
 
-  const startCamera = async (): Promise<void> => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "environment" },
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        streamRef.current = stream;
+    const startCamera = async () => {
+      if (showCamera) {
+        try {
+          // Buat true supaya nanti bisa akses semua, mau lewat laptop atau hp bisa aja
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+          });
+
+          currentStream = stream;
+          streamRef.current = stream;
+
+          // Pasang stream ke video element jika element sudah render
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+          setError(null);
+        } catch (err) {
+          console.error("Camera Error:", err);
+          setError(
+            "Gagal akses kamera. Pastikan izin diberikan atau OBS dimatikan."
+          );
+          setShowCamera(false);
+        }
       }
-      setShowCamera(true);
-      setError(null);
-    } catch (err) {
-      setError(
-        "Tidak dapat mengakses kamera. Pastikan izin kamera telah diberikan."
-      );
-    }
+    };
+
+    startCamera();
+
+    // Cleanup function: Matikan kamera saat komponen unmount atau showCamera jadi false
+    return () => {
+      if (currentStream) {
+        currentStream.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, [showCamera]);
+  const handleStartCamera = () => {
+    setShowCamera(true);
+    setManualInput(false);
+    setResult(null);
+    setError(null);
   };
 
   const stopCamera = (): void => {
@@ -118,7 +145,7 @@ const FoodCalorieDetector: React.FC = () => {
       const base64Data = imageData.split(",")[1];
 
       const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
         {
           method: "POST",
           headers: {
@@ -263,16 +290,16 @@ const FoodCalorieDetector: React.FC = () => {
 
     // Kriteria makanan cocok untuk anak
     const isLowSugar = sugar_g < 20;
-    const isLowSodium = sodium_mg < 200;
-    const hasGoodProtein = protein_g > 5;
-    const isReasonableCalories = calories < 300;
-    const islowfat = fat_total_g < 62;
+    const isLowSodium = sodium_mg < 1200;
+    const hasGoodProtein = protein_g > 1;
+    const isReasonableCalories = calories < 800;
+    const islowfat = fat_total_g < 67;
 
     const kidFriendly =
-      isLowSugar ||
-      isLowSodium ||
-      hasGoodProtein ||
-      isReasonableCalories ||
+      isLowSugar &&
+      isLowSodium &&
+      hasGoodProtein &&
+      isReasonableCalories &&
       islowfat;
 
     let reason = "";
@@ -284,7 +311,8 @@ const FoodCalorieDetector: React.FC = () => {
       if (!isLowSugar) issues.push("tinggi gula");
       if (!isLowSodium) issues.push("tinggi sodium");
       if (!hasGoodProtein) issues.push("rendah protein");
-      if (!isReasonableCalories) issues.push("kalori terlalu tinggi");
+      if (!isReasonableCalories)
+        issues.push("kalori terlalu tinggi atau kalori tidak tersedia");
       if (!islowfat) issues.push("lemak terlalu banyak");
       reason = `Perhatian: Makanan ini ${issues.join(
         ", "
@@ -310,6 +338,8 @@ const FoodCalorieDetector: React.FC = () => {
 
   // Fungsi untuk menangani analisis berdasarkan input type
   const handleAnalysis = (inputType: "image" | "text", data: string) => {
+    if (loading) return;
+    setLoading(true);
     if (inputType === "image") {
       analyzeFoodImage(data);
     } else {
@@ -341,6 +371,7 @@ const FoodCalorieDetector: React.FC = () => {
 
   return (
     <div className="app-container">
+      <img className="logo" src={logo}></img>
       <div className="main-wrapper">
         <div className="card">
           {/* Header */}
@@ -372,9 +403,9 @@ const FoodCalorieDetector: React.FC = () => {
                 <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
               </svg>
               {API_NINJAS_KEY === "FWNJ9ZRi0D7CmTBULOqBMw==DFrxeU8zKIb1dZn0" ||
-              GEMINI_API_KEY === "AIzaSyBjywELP-qJ-9ctPLOBj78YFQc5OZ3fmcM"
-                ? "⚠️ API Key belum diatur - Dapatkan dari api-ninjas.com dan Google AI Studio"
-                : "Terhubung ke Gemini Vision AI & API Ninjas"}
+              GEMINI_API_KEY === "AIzaSyBsGUer6WlQKAFqilV7bls4bjTiM41ZxB0"
+                ? "Server Berhasil Terhubung"
+                : "Sepertinya terjadi error pada server!"}
             </div>
 
             {/* Error Message */}
@@ -415,8 +446,8 @@ const FoodCalorieDetector: React.FC = () => {
                   </small>
                 </button>
 
-                <button onClick={startCamera} className="camera-btn">
-                  <Camera size={24} />
+                <button onClick={handleStartCamera} className="camera-btn">
+                  <Camera size={27} />
                   <span>Ambil Foto Makanan</span>
                   <small style={{ fontSize: "12px", opacity: 0.8 }}>
                     Analisis dengan Gemini AI
@@ -437,7 +468,7 @@ const FoodCalorieDetector: React.FC = () => {
                       marginBottom: "10px",
                     }}
                   >
-                    Atau langsung cari makanan (API Ninjas):
+                    Atau langsung cari makanan:
                   </p>
                   <button
                     onClick={() => setManualInput(true)}
@@ -465,7 +496,7 @@ const FoodCalorieDetector: React.FC = () => {
                 <div className="preview-wrapper">
                   <img src={preview} alt="Preview" className="preview-image" />
                   <button onClick={reset} className="btn-close">
-                    <X size={20} />
+                    X
                   </button>
                 </div>
 
@@ -632,10 +663,9 @@ const FoodCalorieDetector: React.FC = () => {
             Database
           </p>
           {(API_NINJAS_KEY === "FWNJ9ZRi0D7CmTBULOqBMw==DFrxeU8zKIb1dZn0" ||
-            GEMINI_API_KEY === "AIzaSyBjywELP-qJ-9ctPLOBj78YFQc5OZ3fmcM") && (
-            <p style={{ color: "#ff6b6b", fontWeight: "bold" }}>
-              ⚠️ PERHATIAN: Ganti API key dengan API key asli dari
-              api-ninjas.com dan Google AI Studio
+            GEMINI_API_KEY === "AIzaSyBsGUer6WlQKAFqilV7bls4bjTiM41ZxB0") && (
+            <p style={{ color: "#000000ff", fontWeight: "bold" }}>
+              ⚠️ PERHATIAN: Ini belum tentu akurat 100%
             </p>
           )}
         </div>
@@ -666,13 +696,12 @@ const ManualFoodInput: React.FC<ManualFoodInputProps> = ({
 
   const handleQuickFoodClick = (food: string) => {
     setFoodName(food);
-    onAnalyze(food);
   };
 
   return (
     <div className="manual-input">
       <h3 style={{ marginBottom: "15px", color: "#333" }}>
-        Cari atau Input Makanan (API Ninjas)
+        Cari atau Input Makanan
       </h3>
 
       <div className="input-group">
